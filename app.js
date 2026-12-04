@@ -1564,7 +1564,6 @@
     initDemoTheater();
     initFrameworkAnim();
     initBenchmarkSpotlight();
-    initQualitative();
     initTables();
     initLightbox();
     initBibCopy();
