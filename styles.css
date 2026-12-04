@@ -144,12 +144,12 @@ button {
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   color: #FFFFFF;
 }
 
 .tn-baai-link:hover {
-  opacity: 0.92;
+  opacity: 0.86;
 }
 
 .tn-baai {
@@ -164,8 +164,6 @@ button {
   font-weight: 500;
   letter-spacing: 0.12em;
   color: rgba(255, 255, 255, 0.88);
-  padding-left: 12px;
-  border-left: 1px solid rgba(255, 255, 255, 0.24);
   white-space: nowrap;
 }
 
@@ -2931,9 +2929,15 @@ footer.site-footer .wrap {
   flex-wrap: wrap;
 }
 
+.footer-baai-link {
+  display: inline-flex;
+  align-items: center;
+}
+
 .footer-baai {
   height: 18px;
   width: auto;
+  display: block;
   filter: brightness(0) invert(1);
 }
 
