@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StreamDLM — BAAI</title>
+  <meta name="description" content="StreamDLM is the first block-diffusion vision-language model for streaming video understanding, unifying pre-answer gating, blockwise context management, and shared context packing.">
+  <meta name="theme-color" content="#050608">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23050608' stroke='%23ffffff' stroke-width='2'/%3E%3Cpath d='M6 23h6l4-12 6 18 4-12h8' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=charts11">
+  <script defer src="demos.js?v=charts11"></script>
+  <script defer src="tables.js"></script>
+  <script defer src="app.js?v=charts11"></script>
+</head>
+<body id="top">
+
+<!-- Sticky Pure-Obsidian Navigation (BAAI prominent on left) -->
+<nav class="topnav" id="topnav" aria-label="Section navigation">
+  <div class="wrap">
+    <a class="tn-baai-link" href="#top" aria-label="BAAI — Beijing Academy of Artificial Intelligence">
+      <img class="tn-baai" src="assets/figures/baai-wordmark.png" alt="BAAI">
+      <span class="tn-baai-cn">智源研究院</span>
+    </a>
+
+    <div class="tn-links" id="navLinks">
+      <a class="tn-link" href="#results">Performance</a>
+      <a class="tn-link" href="#capabilities">Capabilities</a>
+      <a class="tn-link" href="#demos">Demo Gallery</a>
+      <a class="tn-link" href="#method">Method</a>
+      <a class="tn-link" href="#benchmarks">Benchmarks</a>
+      <a class="tn-link" href="#qualitative">Qualitative</a>
+    </div>
+
+    <a class="tn-cta" href="https://arxiv.org/abs/2611.38688" target="_blank" rel="noopener">
+      <span>arXiv</span>
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+    </a>
+  </div>
+  <div class="tn-progress" id="readProgress"></div>
+</nav>
+
+<!-- Flagship Pure-Obsidian Hero (BAAI prominent, tight & architectural) -->
+<header class="hero">
+  <div class="wrap hero-inner">
+    <div class="hero-baai-bar" aria-label="Beijing Academy of Artificial Intelligence (BAAI)">
+      <img class="hero-baai-logo" src="assets/figures/baai-wordmark.png" alt="BAAI">
+      <span class="hero-baai-sep" aria-hidden="true"></span>
+      <span class="hero-baai-name">Beijing Academy of Artificial Intelligence</span>
+    </div>
+
+    <p class="hero-kicker">StreamDLM &mdash; Technical Report</p>
+
+    <h1 class="hero-title">
+      Streaming Video Understanding with Diffusion Large Language Model
+    </h1>
+
+    <p class="hero-sub">
+      The first block-diffusion vision-language model for continuous video streams &mdash; deciding when to speak via pre-answer gating and denoising answers in parallel blocks.
+    </p>
+
+    <div class="venue">
+      <a class="pill primary" href="#demos">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        Live Demos
+      </a>
+      <a class="pill" href="https://arxiv.org/abs/2611.38688" target="_blank" rel="noopener">Technical Report</a>
+      <a class="pill" href="#benchmarks">Benchmarks</a>
+      <a class="pill" href="#citation">BibTeX</a>
+    </div>
+
+    <div class="hero-credits">
+      <p class="authors">
+        <span class="author-item"><span class="author-plain">Zifeng Wang</span><span class="eq">1,2,*</span>,</span>
+        <span class="author-item"><span class="author-plain">Jiangtao Wu</span><span class="eq">1,2,*</span>,</span>
+        <span class="author-item"><span class="author-plain">Junkun Chen</span><span class="eq">1,2</span>,</span>
+        <span class="author-item"><a href="https://jiacongfang.github.io/" target="_blank" rel="noopener">Jiacong Fang</a><span class="eq">1,2</span>,</span>
+        <span class="author-item"><span class="author-plain">Jingyi Liu</span><span class="eq">1,2</span>,</span>
+        <span class="author-item"><span class="author-plain">Haojie Zheng</span><span class="eq">1,2</span>,</span>
+        <span class="author-item"><span class="author-plain">Kaiqi Liu</span><span class="eq">1,2</span>,</span>
+        <span class="author-item"><span class="author-plain">Peixuan Zhang</span><span class="eq">3,4</span>,</span>
+        <span class="author-item"><span class="author-plain">Si Li</span><span class="eq">3,4</span>,</span>
+        <span class="author-item"><a href="https://camera.pku.edu.cn/" target="_blank" rel="noopener">Boxin Shi</a><span class="eq">1,&dagger;</span>,</span>
+        <span class="author-item"><a href="https://shuchenweng.github.io/" target="_blank" rel="noopener">Shuchen Weng</a><span class="eq">2,1,&dagger;</span></span>
+      </p>
+
+      <div class="aff-list">
+        <span class="aff-row"><sup>1</sup>State Key Laboratory of Multimedia Information Processing, School of Computer Science, Peking University</span>
+        <span class="aff-row aff-baai"><sup>2</sup><strong>Beijing Academy of Artificial Intelligence (BAAI)</strong></span>
+        <span class="aff-row"><sup>3</sup>School of Artificial Intelligence, Beijing University of Posts and Telecommunications &ensp;<sup>4</sup>Beijing Key Laboratory of Multimodal Data Intelligent Perception and Governance</span>
+        <span class="aff-note"><sup>*</sup> Equal contribution &ensp;&mdash;&ensp; <sup>&dagger;</sup> Corresponding authors &ensp;&mdash;&ensp; arXiv:2611.38688</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Section 01: Animated Paper Results — Radar (Fig 1b) + Efficiency Bubble (Fig 1c) -->
+  <section class="sec alt" id="results">
+    <div class="wrap">
+      <div class="sec-bar">
+        <div>
+          <span class="sec-num">01 / AT A GLANCE</span>
+          <h2 class="sec-title">Performance &amp; Efficiency</h2>
+        </div>
+        <div class="sec-aside-row">
+          <p class="sec-aside">Hover any model or bubble to inspect exact scores.</p>
+          <button class="replay-btn" id="chartsReplay" type="button">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            Replay
+          </button>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <!-- Interactive Animated 7-Axis Radar Chart -->
+        <article class="chart-card">
+          <div class="chart-head">
+            <div>
+              <h3>Benchmark Performance</h3>
+              <p>OVO-Bench, OVBench, SVCBench, StreamingBench-RT/PO, RTV-Bench, OVO-Timing</p>
+            </div>
+          </div>
+          <div class="chart-stage" id="radarChartHost"></div>
+          <div class="chart-legend" id="radarLegend"></div>
+        </article>
+
+        <!-- Interactive Animated TPS vs TTFT Bubble Chart -->
+        <article class="chart-card">
+          <div class="chart-head">
+            <div>
+              <h3>Inference Efficiency</h3>
+              <p>Throughput (TPS &uarr;) vs. Time to First Token (TTFT &darr;); bubble area = peak memory (GB)</p>
+            </div>
+          </div>
+          <div class="chart-stage" id="bubbleChartHost"></div>
+          <div class="chart-foot-strip">
+            <span><strong>97.5 ms</strong> TTFT (4B)</span>
+            <span><strong>194.4 tok/s</strong> Throughput (4B)</span>
+            <span><strong>139.1 tok/s</strong> Throughput (8B)</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 02: Core Capabilities (Live Animated Schematics) -->
+  <section class="sec" id="capabilities">
+    <div class="wrap">
+      <div class="sec-bar">
+        <div>
+          <span class="sec-num">02 / CORE CAPABILITIES</span>
+          <h2 class="sec-title">Core Capabilities</h2>
+        </div>
+        <p class="sec-aside">Three structural designs enabling real-time, proactive block-diffusion over continuous video.</p>
+      </div>
+
+      <div class="cap-grid">
+        <!-- Card 01: Pre-Answer Gating -->
+        <article class="cap-card cap-c1">
+          <div class="cap-head">
+            <span class="cap-idx">01</span>
+            <h3>Pre-Answer Gating</h3>
+            <span class="cap-sub">Decoupled Timing Control</span>
+          </div>
+          <div class="cap-viz" aria-hidden="true">
+            <div class="viz-gate-wrap">
+              <div class="viz-gate-status" id="capGatePill">WAIT</div>
+              <div class="viz-gate-track" id="capGateViz">
+                <div class="vg-slot" data-trigger="0"><i></i><span>t<sub>1</sub></span></div>
+                <div class="vg-slot" data-trigger="0"><i></i><span>t<sub>2</sub></span></div>
+                <div class="vg-slot" data-trigger="0"><i></i><span>t<sub>3</sub></span></div>
+                <div class="vg-slot is-cue" data-trigger="1"><i></i><span>cue</span></div>
+                <div class="vg-slot" data-trigger="0"><i></i><span>t<sub>5</sub></span></div>
+                <div class="vg-slot" data-trigger="0"><i></i><span>t<sub>6</sub></span></div>
+              </div>
+            </div>
+            <div class="viz-caption" id="capGateCaption">Observe silently &rarr; trigger &lt;answer&gt; at the right moment</div>
+          </div>
+          <p class="cap-desc">
+            Decouples timing decisions into a dedicated gating block predicting <code>&lt;wait&gt;</code> or <code>&lt;answer&gt;</code> before denoising starts, preventing bidirectional label leakage and enabling accurate proactive alerts.
+          </p>
+        </article>
+
+        <!-- Card 02: Parallel Block Diffusion -->
+        <article class="cap-card cap-c2">
+          <div class="cap-head">
+            <span class="cap-idx">02</span>
+            <h3>Block-Diffusion Decoding</h3>
+            <span class="cap-sub">Parallel Multi-Token Generation</span>
+          </div>
+          <div class="cap-viz" aria-hidden="true">
+            <div class="viz-diff-steps" id="capDiffSteps">
+              <span class="vds-dot active"></span>
+              <span class="vds-dot"></span>
+              <span class="vds-dot"></span>
+            </div>
+            <div class="viz-diff-row" id="capDiffViz">
+              <span class="vd-tok">[M]</span>
+              <span class="vd-tok">[M]</span>
+              <span class="vd-tok">[M]</span>
+              <span class="vd-tok">[M]</span>
+            </div>
+            <div class="viz-caption" id="capDiffCaption">Parallel blockwise unmasking instead of token-by-token decoding</div>
+          </div>
+          <p class="cap-desc">
+            Replaces sequential autoregressive decoding with parallel blockwise diffusion, denoising multiple response tokens concurrently for low-latency streaming interaction.
+          </p>
+        </article>
+
+        <!-- Card 03: Blockwise Context Memory -->
+        <article class="cap-card cap-c3">
+          <div class="cap-head">
+            <span class="cap-idx">03</span>
+            <h3>Bounded Stream Memory</h3>
+            <span class="cap-sub">Sliding Window &amp; Chunk Merging</span>
+          </div>
+          <div class="cap-viz" aria-hidden="true">
+            <div class="viz-mem-anim" id="capMemViz">
+              <div class="vma-stage" data-stage="0">
+                <span class="vma-tag">History</span>
+                <div class="vma-chunks"><i></i><i></i></div>
+                <em>Merged</em>
+              </div>
+              <span class="vma-arrow">&rarr;</span>
+              <div class="vma-stage" data-stage="1">
+                <span class="vma-tag">Live Stream</span>
+                <div class="vma-frames"><i></i><i></i><i></i></div>
+                <em>Full-Res</em>
+              </div>
+              <span class="vma-arrow">&rarr;</span>
+              <div class="vma-stage" data-stage="2">
+                <span class="vma-tag">Intra-Block</span>
+                <div class="vma-snap">C<sub>b</sub></div>
+                <em>Frozen KV</em>
+              </div>
+            </div>
+            <div class="viz-caption" id="capMemCaption">Frozen intra-block snapshot with continuous cross-block refresh</div>
+          </div>
+          <p class="cap-desc">
+            Holds a frozen KV snapshot within each denoising block for stability, refreshes cleanly between blocks as new frames arrive, and merges distant visual history into compact chunks for long-horizon recall.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 03: Live Demo Gallery -->
+  <section class="sec alt" id="demos">
+    <div class="wrap">
+      <div class="sec-bar">
+        <div>
+          <span class="sec-num">03 / LIVE DEMO GALLERY</span>
+          <h2 class="sec-title">Demo Gallery</h2>
+        </div>
+        <p class="sec-aside">Interactive real-time streaming recordings with synchronized voice interaction and turn-level transcripts.</p>
+      </div>
+
+      <!-- Unified Filter + Mode Toolbar -->
+      <div class="demo-toolbar">
+        <div class="demo-cat-bar" id="demoCatBar" role="tablist" aria-label="Demo capability categories"></div>
+        <div class="demo-right-tools">
+          <div class="demo-lang-bar" id="demoLangBar" role="group" aria-label="Filter demos by language"></div>
+          <button class="rctrl" id="deckViewToggle" type="button" aria-pressed="false">Grid View</button>
+        </div>
+      </div>
+
+      <!-- 3D Stacked Coverflow Showcase Deck -->
+      <div class="coverflow-wrap" id="coverflowWrap">
+        <div class="coverflow-stage" id="coverflowStage" aria-label="3D demo showcase deck">
+          <button class="cf-arrow cf-prev" id="prevDemoBtn" type="button" aria-label="Previous demo">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div class="coverflow-deck" id="coverflowDeck" role="tablist" aria-label="Demo cards deck"></div>
+          <button class="cf-arrow cf-next" id="nextDemoBtn" type="button" aria-label="Next demo">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+        <div class="cf-footer">
+          <span class="cf-counter" id="demoCounter">01 / 20</span>
+          <div class="rail-dots" id="railDots" aria-label="Demo indicators"></div>
+          <span class="cf-hint">Click side cards or press &larr; / &rarr; to flip</span>
+        </div>
+      </div>
+
+      <!-- Optional All-20 Grid (toggled via All 20 Grid button) -->
+      <div class="demo-gallery grid-mode" id="demoGrid" hidden></div>
+
+      <!-- Synchronized Cinema Stage (Auto-synced with Center Coverflow Card) -->
+      <div class="theater-shell" id="theaterShell">
+        <div class="theater-stage">
+          <div class="video-frame">
+            <video id="demoPlayer" playsinline controls preload="metadata" aria-label="StreamDLM live streaming desktop demo"></video>
+          </div>
+          <div class="stage-bar">
+            <div class="stage-badges" id="demoBadges"></div>
+            <div class="stage-jumps">
+              <button class="jbtn" id="jumpBarge" type="button">Live interrupt &rarr;</button>
+              <button class="jbtn" id="jumpRecall" type="button">Recall &rarr;</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="transcript-panel" aria-label="Synchronized dialogue timeline">
+          <div class="transcript-head">
+            <h3 id="demoHeading">Shopping Mall Navigation</h3>
+            <span id="transcriptMeta">中文字幕时间轴（原声中文）</span>
+          </div>
+          <div class="turns-scroll" id="turnList" tabindex="0"></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 04: Method -->
+  <section class="sec" id="method">
+    <div class="wrap">
+      <div class="sec-bar">
+        <div>
+          <span class="sec-num">04 / ARCHITECTURE &amp; METHOD</span>
+          <h2 class="sec-title">Method</h2>
+        </div>
+        <p class="sec-aside">A single shared backbone unifying pre-answer gating and parallel block-diffusion generation over live video.</p>
+      </div>
+
+      <!-- Native Dark Animated Streaming Framework Diagram with Replay -->
+      <div class="framework-panel" id="frameworkPanel">
+        <div class="fw-top">
+          <div>
+            <h3>StreamDLM online streaming &amp; block-diffusion cycle</h3>
+            <p id="fwStepNote">Incoming frames stream continuously while the shared backbone evaluates pre-answer gating before committing parallel response blocks.</p>
+          </div>
+          <button class="replay-btn" id="fwReplay" type="button">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            Replay
+          </button>
+        </div>
+
+        <div class="fw-progress"><div class="fw-progress-fill" id="fwBar"></div></div>
+
+        <div class="fw-diagram">
+          <div class="fw-row">
+            <span class="fw-label">Stream Input</span>
+            <div class="fw-track" id="fwTrackIn">
+              <span class="fw-chip dashed" data-step="0">Merged Chunk</span>
+              <span class="fw-chip" data-step="0">f<sub>t-2</sub></span>
+              <span class="fw-chip" data-step="1">f<sub>t-1</sub></span>
+              <span class="fw-chip q" data-step="2">User Query Q</span>
+              <span class="fw-chip" data-step="3">f<sub>t</sub></span>
+              <span class="fw-chip" data-step="4">f<sub>t+1</sub></span>
+              <span class="fw-chip" data-step="5">f<sub>t+2</sub></span>
+            </div>
+          </div>
+
+          <div class="fw-core">
+            <span>StreamDLM Shared Backbone &mdash; Frozen Intra-Block Snapshot <em>C</em><sub>b</sub></span>
+          </div>
+
+          <div class="fw-row">
+            <span class="fw-label">Gate &amp; Block Output</span>
+            <div class="fw-track" id="fwTrackOut">
+              <span class="fw-chip wait" data-step="0">&lt;wait&gt;</span>
+              <span class="fw-chip wait" data-step="1">&lt;wait&gt;</span>
+              <span class="fw-chip ans" data-step="2">&lt;answer&gt;</span>
+              <span class="fw-chip diff" data-step="3">Block 1: Parallel Denoise</span>
+              <span class="fw-chip commit" data-step="4">Commit KV + Refresh</span>
+              <span class="fw-chip diff" data-step="5">Block 2: Parallel &rarr; EOS</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="fw-legend">
+          <span><i class="lg dashed"></i>Merged long-term chunk</span>
+          <span><i class="lg wait"></i>Silent &lt;wait&gt;</span>
+          <span><i class="lg ans"></i>Pre-answer gate trigger</span>
+          <span><i class="lg diff"></i>Parallel diffusion block</span>
+          <span><i class="lg commit"></i>Clean KV commit &amp; refresh</span>
+        </div>
+      </div>
+
+      <!-- 3 Clean Architectural Pillars (Pure Mechanism) -->
+      <div class="method-columns">
+        <article class="mcol">
+          <span class="mcol-num">01</span>
+          <h3>Pre-Answer Gating</h3>
+          <p>
+            Decouples response timing into a dedicated gating block over <code>&lt;wait&gt;</code>, <code>&lt;answer&gt;</code>, and <code>[MASK]</code>. Trained with class-balanced supervision to prevent label leakage, it directly reuses the exact KV snapshot when triggering generation.
+          </p>
+        </article>
+
+        <article class="mcol">
+          <span class="mcol-num">02</span>
+          <h3>Blockwise Context Management</h3>
+          <p>
+            Freezes the context snapshot during intra-block iterative denoising, commits clean KV states on convergence, and maintains bounded memory via a full-resolution sliding window combined with similarity-based long-term chunk merging.
+          </p>
+        </article>
+
+        <article class="mcol">
+          <span class="mcol-num">03</span>
+          <h3>Shared Context Packing</h3>
+          <p>
+            Packs all gating and noisy answer blocks alongside a single de-duplicated session KV prefix under a structured block-causal attention mask, eliminating redundant prefix recomputation during multi-turn streaming training.
+          </p>
+        </article>
+      </div>
+
+      <!-- Collapsible Original Paper Figures & Ablation -->
+      <div class="paper-drawers">
+        <details class="drawer">
+          <summary>
+            <span>Original Paper Diagrams (Architecture &amp; Overview)</span>
+            <span class="drawer-hint">Expand figures &rarr;</span>
+          </summary>
+          <div class="drawer-body drawer-two">
+            <figure class="fig-plate compact">
+              <button class="fig-btn" type="button" data-zoom="assets/figures/pipeline.png" data-title="StreamDLM Architecture, Blockwise Context Management, and Shared Context Packing">
+                <span class="fig-zoom-hint">Enlarge</span>
+                <div class="fig-canvas"><img src="assets/figures/pipeline.png" alt="StreamDLM architecture pipeline diagram" loading="lazy"></div>
+              </button>
+              <figcaption><strong>Framework Architecture.</strong> Shared-backbone pre-answer gating, blockwise context management, and shared context packing.</figcaption>
+            </figure>
+            <figure class="fig-plate compact">
+              <button class="fig-btn" type="button" data-zoom="assets/figures/teaser.png" data-title="StreamDLM capabilities, streaming benchmarks, and efficiency">
+                <span class="fig-zoom-hint">Enlarge</span>
+                <div class="fig-canvas"><img src="assets/figures/teaser.png" alt="StreamDLM teaser figure with benchmark radar and throughput chart" loading="lazy"></div>
+              </button>
+              <figcaption><strong>Overview Teaser.</strong> Proactive, real-time, and historical tasks alongside benchmark accuracy and efficiency trade-offs.</figcaption>
+            </figure>
+          </div>
+        </details>
+
+        <details class="drawer" id="gating-q">
+          <summary>
+            <span>Ablation: Why separate gating from answer denoising?</span>
+            <span class="drawer-hint">Expand analysis &rarr;</span>
+          </summary>
+          <div class="drawer-body drawer-ablation">
+            <div class="ablation-copy">
+              <h4>Joint bidirectional decoding collapses proactive control.</h4>
+              <p>When control and answer tokens are denoised together in one block, bidirectional attention lets the control slot peek at answer tokens during training &mdash; collapsing proactive accuracy at inference.</p>
+              <p>Decoupling timing into a dedicated <strong>pre-answer gating</strong> block eliminates leakage completely and outperforms auxiliary linear heads across proactive benchmarks.</p>
+            </div>
+            <figure class="fig-plate compact">
+              <button class="fig-btn" type="button" data-zoom="assets/figures/gating.png" data-title="Response-control ablation on StreamDLM-8B">
+                <span class="fig-zoom-hint">Enlarge</span>
+                <div class="fig-canvas compact"><img src="assets/figures/gating.png" alt="Bar comparison of response control designs on StreamingBench-PO and OVO-Timing" loading="lazy"></div>
+              </button>
+              <figcaption>Response-control design ablation on StreamingBench-PO and OVO-Timing. Click to enlarge.</figcaption>
+            </figure>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 05: Benchmarks & Efficiency -->
+  <section class="sec alt" id="benchmarks">
+    <div class="wrap">
+      <div class="sec-bar">
+        <div>
+          <span class="sec-num">05 / EVALUATION &amp; EFFICIENCY</span>
+          <h2 class="sec-title">Benchmarks</h2>
+        </div>
+        <div class="sec-aside-row">
+          <p class="sec-aside">Comprehensive comparison across five public streaming video benchmarks and single-GPU inference efficiency.</p>
+          <button class="replay-btn" id="benchReplay" type="button">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            Replay
+          </button>
+        </div>
+      </div>
+
+      <!-- Animated 4-Card Dark Benchmark Spotlight -->
+      <div class="spotlight-grid" id="benchSpotlight" aria-label="Headline benchmark comparisons"></div>
+
+      <!-- Table 1: Main Results -->
+      <div class="table-block">
+        <div class="table-top">
+          <div>
+            <h3>Table 1. Main results across five streaming benchmarks</h3>
+            <p>Best score among streaming models in <strong class="legend-best">bold white</strong>, second-best <span class="legend-second">underlined</span>. Numbers transcribed verbatim from the technical report.</p>
+          </div>
+          <div class="filter-pills" id="mainFilters" role="group" aria-label="Filter model groups"></div>
+        </div>
+        <div class="tbl-wrap" id="mainTableWrap"></div>
+      </div>
+
+      <!-- Table 2: Inference Efficiency -->
+      <div class="table-block">
+        <div class="table-top">
+          <div>
+            <h3>Table 2. Inference efficiency</h3>
+            <p>Online streaming inference latency (TTFT), peak GPU memory, and generation throughput (TPS).</p>
+          </div>
+        </div>
+        <div class="tbl-wrap" id="effTableWrap"></div>
+      </div>
+
+      <!-- Tables 3 & 4: Ablation Studies -->
+      <div class="ablation-grid">
+        <div>
+          <div class="table-top">
+            <div>
+              <h3>Table 3. Blockwise context management</h3>
+              <p>Fixed sliding windows vs. sliding window + chunk merging (StreamDLM-8B).</p>
+            </div>
+          </div>
+          <div class="tbl-wrap" id="ctxTableWrap"></div>
+        </div>
+
+        <div>
+          <div class="table-top">
+            <div>
+              <h3>Table 4. Diffusion block size <em>B</em></h3>
+              <p>StreamDLM-4B across block sizes; <em>B</em> = 4 delivers the strongest balance.</p>
+            </div>
+          </div>
+          <div class="tbl-wrap" id="blkTableWrap"></div>
+        </div>
+      </div>
+
+      <!-- Shared Context Packing Note -->
+      <div class="packing-strip">
+        <p><strong>Shared context packing:</strong> De-duplicating historical prefixes across gating and denoising blocks eliminates redundant KV recomputation while preserving exact causal isolation.</p>
+        <div class="packing-stats">
+          <div><strong>2.12&times;</strong><span>Training speedup</span></div>
+          <div><strong>0.496</strong><span>Sessions / sec</span></div>
+          <div><strong>69.10 GiB</strong><span>Lower peak memory</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 06: Qualitative Comparisons -->
+  <section class="sec" id="qualitative">
+    <div class="wrap">
+      <div class="sec-bar">
+        <div>
+          <span class="sec-num">06 / QUALITATIVE COMPARISONS</span>
+          <h2 class="sec-title">Qualitative Results</h2>
+        </div>
+        <p class="sec-aside">Side-by-side comparisons across real-time perception, proactive output, and backward tracing.</p>
+      </div>
+
+      <div class="mbtn-bar" id="qualTabs" role="tablist" aria-label="Qualitative task tabs"></div>
+
+      <figure class="fig-plate" id="qualPlate">
+        <button class="fig-btn" type="button" id="qualZoomBtn" data-zoom="assets/figures/qualitative_rt.png" data-title="Qualitative Comparison: Real-Time Interaction">
+          <span class="fig-zoom-hint">Enlarge</span>
+          <div class="fig-canvas">
+            <img id="qualImg" src="assets/figures/qualitative_rt.png" alt="Qualitative comparison on real-time interaction">
+          </div>
+        </button>
+        <figcaption id="qualCaption"></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Citation -->
+  <section class="sec alt" id="citation">
+    <div class="wrap">
+      <div class="sec-bar">
+        <div>
+          <span class="sec-num">CITATION</span>
+          <h2 class="sec-title">BibTeX</h2>
+        </div>
+        <p class="sec-aside">Cite StreamDLM in your research.</p>
+      </div>
+      <div class="bib-card">
+        <div class="bib-head">
+          <span>arXiv:2611.38688</span>
+          <button class="copybtn" id="copyBib" type="button">Copy</button>
+        </div>
+        <pre id="bibText">@article{wang2026streamdlm,
+  title   = {StreamDLM: Streaming Video Understanding with Diffusion Large Language Model},
+  author  = {Zifeng Wang and Jiangtao Wu and Junkun Chen and Jiacong Fang and Jingyi Liu and Haojie Zheng and Kaiqi Liu and Peixuan Zhang and Si Li and Boxin Shi and Shuchen Weng},
+  journal = {arXiv preprint arXiv:2611.38688},
+  year    = {2026}
+}</pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-brand">
+      <img class="footer-baai" src="assets/figures/baai-wordmark.png" alt="BAAI">
+      <span class="footer-sep" aria-hidden="true"></span>
+      <span>Beijing Academy of Artificial Intelligence (BAAI) &amp; Peking University &mdash; StreamDLM (arXiv:2611.38688)</span>
+    </div>
+    <a href="#top">Back to top &uarr;</a>
+  </div>
+</footer>
+
+<!-- Lightbox modal for high-resolution paper figures -->
+<dialog class="lightbox" id="lightbox" aria-label="Enlarged figure viewer">
+  <div class="lb-bar">
+    <span id="lbTitle">Figure viewer</span>
+    <div class="lb-actions">
+      <button class="rbtn" id="lbZoom" type="button">Zoom in</button>
+      <button class="rbtn" id="lbClose" type="button">Close &times;</button>
+    </div>
+  </div>
+  <div class="lb-body" id="lbBody">
+    <div class="lb-stage">
+      <img id="lbImg" src="assets/figures/teaser.png" alt="Enlarged technical report figure">
+    </div>
+  </div>
+</dialog>
+
+</body>
+</html>
