@@ -235,8 +235,8 @@
       { name: 'VideoChat-Online', ttft: 147.7,  tps: 33.1,  mem: 9.8,  color: '#6EE7B7', dx: 13,  dy: -6,  anchor: 'start' },
       { name: 'VideoLLM-Online',  ttft: 126.1,  tps: 25.1,  mem: 19.0, color: '#38BDF8', dx: 0,   dy: 24,  anchor: 'middle' },
       { name: 'AURA',             ttft: 141.9,  tps: 86.4,  mem: 75.6, color: '#34D399', dx: -32, dy: 4,   anchor: 'end' },
-      { name: 'StreamDLM-8B',     ttft: 100.9,  tps: 139.1, mem: 43.5, color: '#60A5FA', dx: -25, dy: 4,   anchor: 'end', ours: true },
-      { name: 'StreamDLM-4B',     ttft: 97.5,   tps: 194.4, mem: 27.1, color: '#38BDF8', dx: -22, dy: 4,   anchor: 'end', ours: true }
+      { name: 'StreamDLM-8B',     ttft: 100.9,  tps: 139.1, mem: 28.3, color: '#60A5FA', dx: -21, dy: 4,   anchor: 'end', ours: true },
+      { name: 'StreamDLM-4B',     ttft: 97.5,   tps: 194.4, mem: 19.0, color: '#38BDF8', dx: -19, dy: 4,   anchor: 'end', ours: true }
     ];
 
     const bW = 540, bH = 382;

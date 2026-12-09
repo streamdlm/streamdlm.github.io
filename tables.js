@@ -1387,7 +1387,7 @@ const TABLES = {
         "rank": 1
       },
       {
-        "value": "27.1",
+        "value": "19.0",
         "rank": 0
       },
       {
@@ -1409,7 +1409,7 @@ const TABLES = {
         "rank": 2
       },
       {
-        "value": "43.5",
+        "value": "28.3",
         "rank": 0
       },
       {
