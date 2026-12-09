@@ -306,12 +306,17 @@ header.hero {
 
 .hero-sub {
   margin: 20px auto 0;
-  max-width: 64ch;
+  max-width: 72ch;
   text-wrap: balance;
   font-size: clamp(15.5px, 1.45vw, 18px);
   font-weight: 380;
-  line-height: 1.64;
+  line-height: 1.66;
   color: var(--ink-2);
+}
+
+.hero-sub .hero-hl {
+  color: #FFFFFF;
+  font-weight: 560;
 }
 
 .venue {
