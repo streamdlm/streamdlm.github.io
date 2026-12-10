@@ -428,18 +428,20 @@ header.hero {
 }
 
 .pill.coming-soon {
-  border-color: rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.03);
-  color: rgba(255, 255, 255, 0.72);
+  border-color: rgba(108, 203, 252, 0.52);
+  background: rgba(95, 164, 254, 0.12);
+  color: #E2F8FD;
+  box-shadow: 0 0 14px rgba(95, 164, 254, 0.14);
   cursor: default;
   user-select: none;
 }
 
 .pill.coming-soon:hover {
   transform: none;
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(108, 203, 252, 0.42);
-  color: rgba(255, 255, 255, 0.88);
+  background: rgba(95, 164, 254, 0.20);
+  border-color: rgba(146, 233, 251, 0.78);
+  color: #FFFFFF;
+  box-shadow: 0 0 18px rgba(108, 203, 252, 0.24);
 }
 
 .cs-badge {
@@ -453,9 +455,10 @@ header.hero {
   text-transform: uppercase;
   padding: 2px 7px;
   border-radius: 999px;
-  background: #0A111C;
-  border: 1px solid rgba(108, 203, 252, 0.48);
+  background: #08182B;
+  border: 1px solid rgba(108, 203, 252, 0.65);
   color: #92E9FB;
+  box-shadow: 0 0 10px rgba(108, 203, 252, 0.26);
   line-height: 1.15;
   pointer-events: none;
 }
