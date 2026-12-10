@@ -9,7 +9,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23050608' stroke='%23ffffff' stroke-width='2'/%3E%3Cpath d='M6 23h6l4-12 6 18 4-12h8' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=dark16">
+  <link rel="stylesheet" href="styles.css?v=dark18">
   <script defer src="demos.js?v=dark16"></script>
   <script defer src="tables.js?v=dark17"></script>
   <script defer src="app.js?v=dark17"></script>
@@ -19,9 +19,13 @@
 <!-- Sticky Pure-Obsidian Navigation (BAAI prominent on left) -->
 <nav class="topnav" id="topnav" aria-label="Section navigation">
   <div class="wrap">
-    <a class="tn-baai-link" href="https://www.baai.ac.cn/" target="_blank" rel="noopener" aria-label="BAAI — Beijing Academy of Artificial Intelligence">
-      <img class="tn-baai" src="assets/figures/baai-logo.png" alt="BAAI 智源研究院">
-    </a>
+    <div class="tn-brand-group">
+      <a class="tn-baai-link" href="https://www.baai.ac.cn/" target="_blank" rel="noopener" aria-label="BAAI — Beijing Academy of Artificial Intelligence">
+        <img class="tn-baai" src="assets/figures/baai-logo.png" alt="BAAI 智源研究院">
+      </a>
+      <span class="tn-brand-sep" aria-hidden="true"></span>
+      <a class="tn-wordmark" href="#top" aria-label="StreamDLM — Back to top"><span class="brand-stream">Stream</span><span class="brand-dlm">DLM</span></a>
+    </div>
 
     <div class="tn-links" id="navLinks">
       <a class="tn-link" href="#results">Performance</a>
@@ -49,10 +53,10 @@
       <span class="hero-baai-name">Beijing Academy of Artificial Intelligence</span>
     </a>
 
-    <p class="hero-kicker">StreamDLM &mdash; Technical Report</p>
+    <p class="hero-kicker">Technical Report</p>
 
     <h1 class="hero-title">
-      Streaming Video Understanding with Diffusion Large Language Model
+      <span class="hero-brand"><span class="brand-stream">Stream</span><span class="brand-dlm">DLM</span></span><span class="hero-colon">:</span> Streaming Video Understanding with Diffusion Large Language Model
     </h1>
 
     <p class="hero-sub">
